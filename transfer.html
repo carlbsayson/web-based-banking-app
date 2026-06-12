@@ -2,38 +2,143 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Transfer - Global Bank</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Send money from your Global Bank account.">
+  <title>Transfer money | Global Bank</title>
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem("global_bank_theme")
+      || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
-  <header>
-    <nav>
-      <div style="font-weight: bold; font-size: 1.2rem;">Global Bank</div>
-      <div>
-        <a href="dashboard.html">Dashboard</a>
-        <a href="transfer.html">Transfer</a>
+<body data-page="transfer">
+  <header class="site-header">
+    <nav class="nav-shell" aria-label="Main navigation">
+      <a class="brand" href="dashboard.html" aria-label="Global Bank dashboard">
+        <span class="brand-mark">G</span>
+        <span>Global Bank</span>
+      </a>
+      <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <div class="nav-links" id="nav-links">
+        <a href="dashboard.html">Overview</a>
+        <a class="active" href="transfer.html">Transfer</a>
         <a href="transactions.html">Transactions</a>
-        <a href="#" id="logout-btn">Logout</a>
+        <button class="theme-toggle nav-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode">
+          <span class="theme-icon" aria-hidden="true"></span>
+          <span data-theme-label>Dark mode</span>
+        </button>
+        <button class="nav-logout" id="logout-btn" type="button">Sign out</button>
       </div>
     </nav>
   </header>
-  <div class="container">
-    <div class="card" style="max-width: 500px; margin: 0 auto;">
-      <h2>Send Money</h2>
-      <p>Available Balance: <span id="transfer-balance"></span></p>
-      <form id="transfer-form">
-        <div class="form-group">
-          <label for="recipient">Recipient Account / Email</label>
-          <input type="text" id="recipient" required>
+
+  <main class="page-shell page-shell-narrow">
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow text-primary">MOVE MONEY</p>
+        <h1>Send a transfer</h1>
+        <p class="muted">Transfers in this demo are processed instantly.</p>
+      </div>
+      <a class="back-link" href="dashboard.html">Back to overview</a>
+    </section>
+
+    <div class="transfer-layout">
+      <section class="card transfer-card">
+        <div class="step-indicator" aria-label="Transfer progress">
+          <span class="active" data-step-dot="1">1</span>
+          <i></i>
+          <span data-step-dot="2">2</span>
+          <div><small>Details</small><small>Review</small></div>
         </div>
-        <div class="form-group">
-          <label for="amount">Amount ($)</label>
-          <input type="number" id="amount" min="0.01" step="0.01" required>
-        </div>
-        <button type="submit" style="width: 100%;">Send Transfer</button>
-      </form>
+
+        <form id="transfer-form" novalidate>
+          <div id="transfer-details">
+            <div class="form-section-heading">
+              <h2>Recipient details</h2>
+              <p class="muted">Enter who you would like to pay.</p>
+            </div>
+            <div class="form-group">
+              <label for="recipient">Recipient name</label>
+              <input type="text" id="recipient" name="recipient" maxlength="60" placeholder="e.g. Jordan Lee" required>
+              <small class="field-error" id="recipient-error"></small>
+            </div>
+            <div class="form-group">
+              <label for="account-number">Account number or email</label>
+              <input type="text" id="account-number" name="accountNumber" maxlength="80" placeholder="Account number or email address" required>
+              <small class="field-error" id="account-error"></small>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="amount">Amount</label>
+                <div class="money-input">
+                  <span>₱</span>
+                  <input type="number" id="amount" name="amount" min="0.01" max="100000" step="0.01" inputmode="decimal" placeholder="0.00" required>
+                </div>
+                <small class="field-error" id="amount-error"></small>
+              </div>
+              <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category">
+                  <option value="Transfer">Transfer</option>
+                  <option value="Bills">Bills</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Family">Family</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="note">Note <span class="optional">(optional)</span></label>
+              <input type="text" id="note" name="note" maxlength="80" placeholder="What is this transfer for?">
+            </div>
+            <button class="button button-primary button-full" type="submit">Review transfer</button>
+          </div>
+
+          <div class="hidden" id="transfer-review">
+            <div class="form-section-heading">
+              <h2>Review your transfer</h2>
+              <p class="muted">Make sure everything looks right before sending.</p>
+            </div>
+            <div class="review-amount">
+              <span>You are sending</span>
+              <strong id="review-amount">₱0.00</strong>
+            </div>
+            <dl class="review-list">
+              <div><dt>To</dt><dd id="review-recipient"></dd></div>
+              <div><dt>Account</dt><dd id="review-account"></dd></div>
+              <div><dt>From</dt><dd>Everyday Checking <span id="review-from-account"></span></dd></div>
+              <div><dt>Category</dt><dd id="review-category"></dd></div>
+              <div><dt>Note</dt><dd id="review-note"></dd></div>
+              <div><dt>Delivery</dt><dd>Instant</dd></div>
+              <div><dt>Fee</dt><dd>₱0.00</dd></div>
+            </dl>
+            <p class="form-message error-message hidden" id="transfer-error" role="alert"></p>
+            <div class="button-row">
+              <button class="button button-secondary" id="edit-transfer" type="button">Edit</button>
+              <button class="button button-primary" id="confirm-transfer" type="button">Confirm and send</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <aside>
+        <article class="mini-balance-card">
+          <p>Available to send</p>
+          <strong id="transfer-balance">₱0.00</strong>
+          <span>Everyday Checking <span id="transfer-account-mask"></span></span>
+        </article>
+        <article class="security-note">
+          <span class="security-icon">i</span>
+          <div>
+            <strong>Check before you send</strong>
+            <p>Demo transfers cannot be reversed from the interface. Confirm the recipient details carefully.</p>
+          </div>
+        </article>
+      </aside>
     </div>
-  </div>
+  </main>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
   <script src="js/app.js"></script>
 </body>
 </html>

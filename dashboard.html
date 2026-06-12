@@ -2,46 +2,132 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Dashboard - Global Bank</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Global Bank account dashboard.">
+  <title>Dashboard | Global Bank</title>
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem("global_bank_theme")
+      || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
-  <header>
-    <nav>
-      <div style="font-weight: bold; font-size: 1.2rem;">Global Bank</div>
-      <div>
-        <a href="dashboard.html">Dashboard</a>
+<body data-page="dashboard">
+  <header class="site-header">
+    <nav class="nav-shell" aria-label="Main navigation">
+      <a class="brand" href="dashboard.html" aria-label="Global Bank dashboard">
+        <span class="brand-mark">G</span>
+        <span>Global Bank</span>
+      </a>
+      <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <div class="nav-links" id="nav-links">
+        <a class="active" href="dashboard.html">Overview</a>
         <a href="transfer.html">Transfer</a>
         <a href="transactions.html">Transactions</a>
-        <a href="#" id="logout-btn">Logout</a>
+        <button class="theme-toggle nav-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode">
+          <span class="theme-icon" aria-hidden="true"></span>
+          <span data-theme-label>Dark mode</span>
+        </button>
+        <button class="nav-logout" id="logout-btn" type="button">Sign out</button>
       </div>
     </nav>
   </header>
-  <div class="container">
-    <div class="card">
-      <h2>Account Balance</h2>
-      <h1 id="balance-display">$0.00</h1>
-    </div>
-    
-    <div class="card">
-      <h2>Recent Activity</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Description</th>
-            <th>Amount</th>
-          </tr>
-        </thead>
-        <tbody id="recent-transactions">
-          <!-- Populated by JS -->
-        </tbody>
-      </table>
-      <div style="margin-top: 1rem;">
-        <a href="transactions.html" style="text-decoration: none; color: var(--primary);">View all transactions &rarr;</a>
+
+  <main class="page-shell">
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow text-primary" id="greeting-label">GOOD MORNING</p>
+        <h1>Welcome back, <span data-customer-first-name>Alex</span>.</h1>
+        <p class="muted">Here is what is happening with your money today.</p>
       </div>
-    </div>
-  </div>
+      <div class="last-updated">Updated <span id="last-updated">just now</span></div>
+    </section>
+
+    <section class="dashboard-grid" aria-label="Account overview">
+      <article class="balance-card">
+        <div class="balance-topline">
+          <div>
+            <p>Everyday Checking</p>
+            <span id="account-mask">**** 4821</span>
+          </div>
+          <span class="status-pill">Active</span>
+        </div>
+        <div class="balance-main">
+          <span>Available balance</span>
+          <strong id="balance-display">₱0.00</strong>
+        </div>
+        <div class="balance-footer">
+          <span>Current balance</span>
+          <strong id="current-balance">₱0.00</strong>
+        </div>
+        <div class="card-orbit orbit-one"></div>
+        <div class="card-orbit orbit-two"></div>
+      </article>
+
+      <article class="card summary-card">
+        <div class="card-heading">
+          <div>
+            <p class="eyebrow">THIS MONTH</p>
+            <h2>Cash flow</h2>
+          </div>
+          <span class="trend-pill" id="cashflow-trend">On track</span>
+        </div>
+        <div class="summary-metrics">
+          <div>
+            <span class="metric-dot income-dot"></span>
+            <p>Money in</p>
+            <strong id="monthly-income">₱0.00</strong>
+          </div>
+          <div>
+            <span class="metric-dot expense-dot"></span>
+            <p>Money out</p>
+            <strong id="monthly-spending">₱0.00</strong>
+          </div>
+        </div>
+        <div class="progress-track" aria-label="Monthly spending progress">
+          <span id="spending-progress"></span>
+        </div>
+        <p class="progress-caption" id="spending-caption">Calculating monthly activity...</p>
+      </article>
+    </section>
+
+    <section class="quick-actions" aria-label="Quick actions">
+      <a class="quick-action" href="transfer.html">
+        <span class="action-icon">-></span>
+        <span><strong>Send money</strong><small>Make a bank transfer</small></span>
+      </a>
+      <a class="quick-action" href="transactions.html">
+        <span class="action-icon">#</span>
+        <span><strong>View activity</strong><small>Search your transactions</small></span>
+      </a>
+      <button class="quick-action" id="copy-account" type="button">
+        <span class="action-icon">+</span>
+        <span><strong>Account details</strong><small>Copy your account number</small></span>
+      </button>
+    </section>
+
+    <section class="content-grid">
+      <article class="card activity-card">
+        <div class="card-heading">
+          <div>
+            <p class="eyebrow">LATEST ACTIVITY</p>
+            <h2>Recent transactions</h2>
+          </div>
+          <a class="inline-link" href="transactions.html">View all</a>
+        </div>
+        <div class="transaction-list" id="recent-transactions"></div>
+      </article>
+
+      <aside class="card insight-card">
+        <p class="eyebrow">SMART INSIGHT</p>
+        <div class="insight-icon">₱</div>
+        <h2 id="insight-title">Your account is looking healthy</h2>
+        <p class="muted" id="insight-copy">We are reviewing your latest activity.</p>
+        <a class="button button-soft button-full" href="transactions.html">Review spending</a>
+      </aside>
+    </section>
+  </main>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
   <script src="js/app.js"></script>
 </body>
 </html>
